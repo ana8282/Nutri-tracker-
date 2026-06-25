@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mon Suivi Nutrition</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap');
+
+:root {
+  --bg: #F8F5F0;
+  --surface: #FDFBF8;
+  --card: #FFFFFF;
+  --border: #E8E0D4;
+  --border2: #D4C8B8;
+  --brown: #C4A882;
+  --brown-dark: #9E7E5A;
+  --brown-deep: #6B5438;
+  --yellow: #F0D98A;
+  --yellow-light: #FBF3D0;
+  --yellow-mid: #EDD070;
+  --text: #3A2E22;
+  --text2: #5A4A38;
+  --muted: #9E8E7E;
+  --muted2: #B8A898;
+  --green: #7EA86A;
+  --red: #C47A6A;
+  --prot: #C4936A;
+  --carb: #7A9E6A;
+  --fat: #C4B06A;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding-bottom: 80px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* HEADER */
+.hdr {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 18px 18px 14px;
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  box-shadow: 0 1px 8px rgba(58,46,34,0.06);
+}
+.hdr-row1 { display: flex; justify-content: space-between; align-items: flex-start; }
+.app-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.5rem; font-weight: 500;
+  color: var(--brown-deep); letter-spacing: 0.3px; line-height: 1;
+}
+.app-sub { font-size: 0.65rem; color: var(--muted); margin-top: 3px; letter-spacing: 1px; text-transform: uppercase; }
+.streak-pill {
+  background: var(--yellow-light); border: 1px solid var(--yellow-mid);
+  border-radius: 20px; padding: 5px 12px;
+  font-size: 0.7rem; font-weight: 600; color: var(--brown-deep);
+  display: flex; align-items: center; gap: 4px;
+}
+.date-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.date-nav {
+  flex: 1; display: flex; align-items: center; justify-content: space-between;
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 8px 14px;
+}
+.date-nav button {
+  background: none; border: none; color: var(--brown-dark); font-size: 1.1rem;
+  cursor: pointer; opacity: 0.7; transition: opacity 0.15s; padding: 0;
+}
+.date-nav button:hover { opacity: 1; }
+.date-txt { font-family: 'Cormorant Garamond', serif; font-size: 1.05rem; font-weight: 500; color: var(--text); }
+.today-btn {
+  background: var(--brown); color: #fff; border: none; border-radius: 10px;
+  padding: 8px 14px; font-size: 0.7rem; font-weight: 600; cursor: pointer;
+  font-family: 'DM Sans', sans-serif; transition: background 0.15s;
+}
+.today-btn:hover { background: var(--brown-dark); }
+
+/* MACRO BAR */
+.macro-bar {
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 12px 18px; position: sticky; top: 108px; z-index: 199;
+}
+.macro-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
+.mac-tile {
+  background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+  padding: 7px 4px; text-align: center; position: relative; overflow: hidden;
+}
+.mac-tile::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; }
+.mac-tile.kcal::after { background: var(--brown); }
+.mac-tile.prot::after { background: var(--prot); }
+.mac-tile.carb::after { background: var(--carb); }
+.mac-tile.fat::after  { background: var(--fat); }
+.mac-val { font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; font-weight: 600; line-height: 1; }
+.mac-tile.kcal .mac-val { color: var(--brown-deep); }
+.mac-tile.prot .mac-val { color: var(--prot); }
+.mac-tile.carb .mac-val { color: var(--carb); }
+.mac-tile.fat  .mac-val { color: var(--fat); }
+.mac-lbl { font-size: 0.58rem; color: var(--muted); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.6px; }
+.mac-tgt { font-size: 0.56rem; color: var(--muted2); margin-top: 1px; }
+.bars { display: flex; flex-direction: column; gap: 4px; }
+.bar-row { display: flex; align-items: center; gap: 7px; }
+.bar-lbl { width: 28px; font-size: 0.58rem; font-weight: 600; color: var(--muted); }
+.bar-track { flex: 1; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 2px; transition: width 0.5s cubic-bezier(.25,.46,.45,.94); min-width: 2px; }
+.bar-fill.kcal { background: linear-gradient(90deg, #C4A882, #9E7E5A); }
+.bar-fill.prot { background: linear-gradient(90deg, #D4A882, var(--prot)); }
+.bar-fill.carb { background: linear-gradient(90deg, #8AB87A, var(--carb)); }
+.bar-fill.fat  { background: linear-gradient(90deg, #D4C082, var(--fat)); }
+.bar-pct { width: 28px; font-size: 0.58rem; color: var(--muted); text-align: right; }
+
+/* TABS */
+.tabs {
+  display: flex; background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 0 14px; overflow-x: auto; scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  padding: 11px 14px; font-size: 0.75rem; font-weight: 500;
+  cursor: pointer; border: none; background: none; color: var(--muted);
+  border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+  transition: color 0.15s, border-color 0.15s; font-family: 'DM Sans', sans-serif;
+}
+.tab.active { color: var(--brown-deep); border-bottom-color: var(--brown); }
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* DAY SCROLLER */
+.day-scroll {
+  display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+  padding: 12px 18px; border-bottom: 1px solid var(--border); background: var(--surface);
+}
+.day-scroll::-webkit-scrollbar { display: none; }
+.day-chip {
+  background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+  padding: 6px 14px; font-size: 0.72rem; font-weight: 500; color: var(--muted);
+  cursor: pointer; white-space: nowrap; flex-shrink: 0;
+  transition: all 0.15s; font-family: 'DM Sans', sans-serif;
+}
+.day-chip:hover { border-color: var(--brown); color: var(--brown-dark); }
+.day-chip.active { background: var(--brown); border-color: var(--brown); color: #fff; font-weight: 600; }
+.day-chip.has-data { border-color: var(--yellow-mid); color: var(--brown-dark); background: var(--yellow-light); }
+
+/* MEALS AREA */
+.meals-area { padding: 14px 18px; }
+
+/* TONIGHT */
+.tonight-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; margin-bottom: 10px; }
+.tonight-hd {
+  background: linear-gradient(135deg, var(--yellow-light), #FDF8E8);
+  border-bottom: 1px solid var(--yellow-mid); padding: 14px 18px;
+  display: flex; align-items: center; gap: 10px;
+}
+.tonight-icon { font-size: 1.4rem; }
+.tonight-label { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 600; color: var(--brown-deep); }
+.tonight-sub { font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
+
+/* MEAL SLOT */
+.meal-slot { margin-bottom: 12px; }
+.slot-header { display: flex; align-items: center; gap: 8px; padding: 0 2px 8px; }
+.slot-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.slot-type { font-size: 0.6rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1.2px; color: var(--muted); }
+.slot-time {
+  font-size: 0.6rem; color: var(--muted2); margin-left: auto;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 5px; padding: 2px 7px;
+}
+
+/* AB CARDS */
+.ab-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ab-card {
+  background: var(--card); border: 2px solid var(--border); border-radius: 14px;
+  padding: 12px; cursor: pointer; transition: all 0.18s;
+  position: relative; overflow: hidden;
+}
+.ab-card:hover { border-color: var(--brown); }
+.ab-card.chosen-a { border-color: var(--yellow-mid); background: var(--yellow-light); }
+.ab-card.chosen-b { border-color: var(--brown); background: #FAF6F0; }
+.ab-badge {
+  position: absolute; top: 10px; right: 10px;
+  width: 22px; height: 22px; border-radius: 50%;
+  font-size: 0.62rem; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; font-family: 'DM Sans', sans-serif;
+}
+.ab-card.option-a .ab-badge { background: var(--yellow); color: var(--brown-deep); }
+.ab-card.option-b .ab-badge { background: var(--brown); color: #fff; }
+.ab-name {
+  font-family: 'Cormorant Garamond', serif; font-size: 0.9rem; font-weight: 500;
+  color: var(--text); line-height: 1.3; margin-bottom: 8px; padding-right: 26px;
+}
+.ab-macros { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+.ab-tag { font-size: 0.58rem; font-weight: 500; padding: 2px 6px; border-radius: 10px; }
+.ab-tag.p { background: rgba(196,147,106,0.12); color: var(--prot); }
+.ab-tag.c { background: rgba(122,158,106,0.12); color: var(--carb); }
+.ab-tag.f { background: rgba(196,176,106,0.12); color: var(--fat); }
+.ab-tag.k { background: rgba(158,126,90,0.1); color: var(--brown-deep); font-weight: 600; }
+.ab-choose-btn {
+  width: 100%; padding: 7px; border-radius: 8px; border: 1px solid var(--border2);
+  background: transparent; font-size: 0.68rem; font-weight: 600; cursor: pointer;
+  font-family: 'DM Sans', sans-serif; color: var(--muted); transition: all 0.15s; margin-top: 4px;
+}
+.ab-card.option-a .ab-choose-btn { border-color: var(--yellow-mid); color: var(--brown-dark); }
+.ab-card.option-a .ab-choose-btn:hover, .ab-card.chosen-a .ab-choose-btn { background: var(--yellow); color: var(--brown-deep); border-color: var(--yellow-mid); }
+.ab-card.option-b .ab-choose-btn { border-color: var(--brown); color: var(--brown-dark); }
+.ab-card.option-b .ab-choose-btn:hover, .ab-card.chosen-b .ab-choose-btn { background: var(--brown); color: #fff; border-color: var(--brown); }
+.chosen-mark { display: none; text-align: center; font-size: 0.68rem; font-weight: 600; color: var(--green); margin-top: 6px; }
+.ab-card.chosen-a .chosen-mark, .ab-card.chosen-b .chosen-mark { display: block; }
+
+/* RECIPE DETAIL */
+.recipe-panel { display: none; background: var(--bg); border-top: 1px solid var(--border); padding: 14px; margin: 0 -12px -12px; border-radius: 0 0 12px 12px; }
+.recipe-panel.open { display: block; }
+.rec-toggle {
+  width: 100%; background: none; border: none; font-size: 0.65rem; font-weight: 600;
+  color: var(--muted); cursor: pointer; font-family: 'DM Sans', sans-serif;
+  text-align: center; padding: 4px 0 0; display: flex; align-items: center; justify-content: center; gap: 4px; transition: color 0.15s;
+}
+.rec-toggle:hover { color: var(--brown-dark); }
+.rec-lbl { font-size: 0.58rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--brown-dark); margin: 10px 0 5px; }
+.rec-lbl:first-child { margin-top: 0; }
+.ingr-list { list-style: none; }
+.ingr-list li { font-size: 0.75rem; color: var(--text2); padding: 3px 0; border-bottom: 1px solid var(--border); display: flex; gap: 6px; line-height: 1.4; }
+.ingr-list li::before { content: '–'; color: var(--brown); flex-shrink: 0; }
+.steps-list { list-style: none; counter-reset: sc; }
+.steps-list li {
+  counter-increment: sc; font-size: 0.75rem; color: var(--text2);
+  padding: 4px 0 4px 24px; border-bottom: 1px solid var(--border); position: relative; line-height: 1.55;
+}
+.steps-list li::before {
+  content: counter(sc); position: absolute; left: 0; top: 5px;
+  width: 16px; height: 16px; background: var(--brown); color: #fff;
+  border-radius: 50%; font-size: 0.58rem; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.tip-box {
+  background: var(--yellow-light); border-left: 3px solid var(--yellow-mid);
+  border-radius: 0 6px 6px 0; padding: 8px 10px;
+  font-size: 0.72rem; color: var(--brown-dark); margin-top: 8px; line-height: 1.55; font-style: italic;
+}
+
+/* NOTE */
+.note-section { padding: 0 18px 16px; }
+.note-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+.note-lbl { font-size: 0.6rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 8px; }
+.note-ta {
+  width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+  padding: 10px 12px; font-size: 0.78rem; color: var(--text);
+  font-family: 'DM Sans', sans-serif; resize: none; outline: none; min-height: 60px; line-height: 1.6; transition: border-color 0.15s;
+}
+.note-ta:focus { border-color: var(--brown); }
+.note-ta::placeholder { color: var(--muted2); font-style: italic; }
+
+/* PROGRESS */
+.progress-bar { height: 3px; background: var(--border); margin: 0 18px 4px; border-radius: 2px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--yellow-mid), var(--brown)); border-radius: 2px; transition: width 0.5s ease; }
+.progress-lbl { text-align: center; font-size: 0.6rem; color: var(--muted); margin-bottom: 10px; letter-spacing: 0.3px; }
+
+/* WEIGHT PANEL */
+.weight-wrap, .stats-wrap, .recipes-wrap { padding: 14px 18px; }
+.w-card, .chart-card, .goals-card, .stat-card-wrap {
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 12px;
+}
+.sec-lbl { font-size: 0.6rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 10px; }
+.w-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.w-input {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px;
+  font-size: 1.1rem; font-weight: 600; font-family: 'Cormorant Garamond', serif;
+  color: var(--brown-deep); width: 110px; outline: none; transition: border-color 0.15s;
+}
+.w-input:focus { border-color: var(--brown); }
+.w-unit { font-size: 0.82rem; color: var(--muted); }
+.save-btn {
+  background: var(--brown); color: #fff; border: none; border-radius: 10px;
+  padding: 10px 18px; font-size: 0.75rem; font-weight: 600; cursor: pointer;
+  font-family: 'DM Sans', sans-serif; transition: background 0.15s;
+}
+.save-btn:hover { background: var(--brown-dark); }
+canvas { width: 100% !important; display: block; }
+.chart-hd { font-size: 0.62rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 10px; }
+.w-hist-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 0.76rem; }
+.w-hist-row .wd { color: var(--muted); }
+.w-hist-row .wv { font-family: 'Cormorant Garamond', serif; font-size: 1rem; font-weight: 600; color: var(--brown-deep); }
+.delta { font-size: 0.65rem; font-weight: 600; padding: 2px 7px; border-radius: 6px; }
+.delta.up { background: rgba(126,168,106,0.12); color: var(--green); }
+.delta.dn { background: rgba(196,122,106,0.12); color: var(--red); }
+.delta.eq { background: var(--bg); color: var(--muted); }
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.stat-tile { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; text-align: center; }
+.stat-big { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 600; color: var(--brown-dark); line-height: 1; }
+.stat-lbl2 { font-size: 0.62rem; color: var(--muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.6px; }
+.goal-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 0.76rem; }
+.goal-row:last-child { border-bottom: none; }
+.goal-lbl2 { color: var(--muted); }
+.goal-val { font-weight: 600; color: var(--brown-deep); }
+
+/* BOTTOM NAV */
+.bnav {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: var(--surface); border-top: 1px solid var(--border);
+  display: flex; padding: 8px 0 16px; z-index: 300;
+  box-shadow: 0 -2px 12px rgba(58,46,34,0.08);
+}
+.bnav-btn { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; background: none; border: none; cursor: pointer; padding: 4px 0; }
+.bnav-ico { font-size: 1.1rem; }
+.bnav-txt { font-size: 0.57rem; font-weight: 500; color: var(--muted); font-family: 'DM Sans', sans-serif; letter-spacing: 0.5px; text-transform: uppercase; }
+.bnav-btn.active .bnav-txt { color: var(--brown-deep); font-weight: 700; }
+
+/* TOAST */
+.toast {
+  position: fixed; bottom: 90px; left: 50%;
+  transform: translateX(-50%) translateY(12px);
+  background: var(--brown-deep); color: #fff;
+  padding: 9px 20px; border-radius: 20px;
+  font-size: 0.75rem; font-weight: 500;
+  opacity: 0; transition: all 0.25s ease;
+  z-index: 999; white-space: nowrap; pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* FULL RECIPE CARD */
+.full-recipe-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+.frc-top { display: flex; justify-content: space-between; align-items: flex-start; cursor: pointer; gap: 8px; }
+.frc-name { font-family: 'Cormorant Garamond', serif; font-size: 1rem; font-weight: 500; color: var(--text); flex: 1; }
+.frc-kcal { font-family: 'Cormorant Garamond', serif; font-size: 1rem; font-weight: 600; color: var(--brown-deep); flex-shrink: 0; }
+.frc-body { display: none; margin-top: 10px; border-top: 1px solid var(--border); padding-top: 10px; }
+.frc-body.open { display: block; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-row1">
+    <div>
+      <div class="app-name">✦ Mon Suivi Nutrition</div>
+      <div class="app-sub">Prise de masse · 60 kg · 1m64 · 23 ans</div>
+    </div>
+    <div class="streak-pill">🔥 <span id="streakNum">0</span> j</div>
+  </div>
+  <div class="date-row">
+    <div class="date-nav">
+      <button onclick="shift(-1)">‹</button>
+      <div class="date-txt" id="dateTxt">—</div>
+      <button onclick="shift(1)">›</button>
+    </div>
+    <button class="today-btn" onclick="goToday()">Aujourd'hui</button>
+  </div>
+</div>
+
+<!-- MACRO BAR -->
+<div class="macro-bar">
+  <div class="macro-grid">
+    <div class="mac-tile kcal"><div class="mac-val" id="mKcal">0</div><div class="mac-lbl">kcal</div><div class="mac-tgt">/ 2400</div></div>
+    <div class="mac-tile prot"><div class="mac-val" id="mProt">0g</div><div class="mac-lbl">Prot.</div><div class="mac-tgt">/ 100g</div></div>
+    <div class="mac-tile carb"><div class="mac-val" id="mCarb">0g</div><div class="mac-lbl">Gluc.</div><div class="mac-tgt">/ 336g</div></div>
+    <div class="mac-tile fat"><div class="mac-val" id="mFat">0g</div><div class="mac-lbl">Lip.</div><div class="mac-tgt">/ 72g</div></div>
+  </div>
+  <div class="bars">
+    <div class="bar-row"><div class="bar-lbl" style="color:var(--brown-dark)">kcal</div><div class="bar-track"><div class="bar-fill kcal" id="bf-k" style="width:0%"></div></div><div class="bar-pct" id="bp-k">0%</div></div>
+    <div class="bar-row"><div class="bar-lbl" style="color:var(--prot)">Prot.</div><div class="bar-track"><div class="bar-fill prot" id="bf-p" style="width:0%"></div></div><div class="bar-pct" id="bp-p">0%</div></div>
+    <div class="bar-row"><div class="bar-lbl" style="color:var(--carb)">Gluc.</div><div class="bar-track"><div class="bar-fill carb" id="bf-c" style="width:0%"></div></div><div class="bar-pct" id="bp-c">0%</div></div>
+    <div class="bar-row"><div class="bar-lbl" style="color:var(--fat)">Lip.</div><div class="bar-track"><div class="bar-fill fat" id="bf-f" style="width:0%"></div></div><div class="bar-pct" id="bp-f">0%</div></div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('menus',this)">🍽 Menus</button>
+  <button class="tab" onclick="switchTab('recettes',this)">📖 Recettes</button>
+  <button class="tab" onclick="switchTab('poids',this)">⚖️ Poids</button>
+  <button class="tab" onclick="switchTab('stats',this)">📊 Stats</button>
+</div>
+
+<!-- PANEL MENUS -->
+<div id="panel-menus" class="panel active">
+  <div class="day-scroll" id="dayScroll"></div>
+  <div class="progress-bar"><div class="progress-fill" id="progFill" style="width:0%"></div></div>
+  <div class="progress-lbl" id="progLbl">0 repas validé</div>
+  <div class="meals-area" id="mealsArea"></div>
+  <div class="note-section">
+    <div class="note-card">
+      <div class="note-lbl">📝 Note du jour</div>
+      <textarea class="note-ta" id="noteTa" placeholder="Énergie, entraînement, ressenti…" oninput="saveNote()"></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- PANEL RECETTES -->
+<div id="panel-recettes" class="panel">
+  <div class="recipes-wrap" id="recipesWrap"></div>
+</div>
+
+<!-- PANEL POIDS -->
+<div id="panel-poids" class="panel">
+  <div class="weight-wrap">
+    <div class="w-card">
+      <div class="sec-lbl">Ajouter une pesée</div>
+      <div class="w-row">
+        <input class="w-input" type="number" id="wInput" step="0.1" placeholder="60.0" min="40" max="120">
+        <span class="w-unit">kg</span>
+        <button class="save-btn" onclick="saveWeight()">Enregistrer</button>
+      </div>
+    </div>
+    <div class="chart-card"><div class="chart-hd">Courbe de poids</div><canvas id="wChart" height="120"></canvas></div>
+    <div class="chart-card"><div class="chart-hd">Historique</div><div id="wHistList"></div></div>
+  </div>
+</div>
+
+<!-- PANEL STATS -->
+<div id="panel-stats" class="panel">
+  <div class="stats-wrap">
+    <div class="stat-grid">
+      <div class="stat-tile"><div class="stat-big" id="stDays">0</div><div class="stat-lbl2">Jours suivis</div></div>
+      <div class="stat-tile"><div class="stat-big" id="stMeals">0</div><div class="stat-lbl2">Repas validés</div></div>
+      <div class="stat-tile"><div class="stat-big" id="stAvg">—</div><div class="stat-lbl2">kcal moy/j</div></div>
+      <div class="stat-tile"><div class="stat-big" id="stProg">—</div><div class="stat-lbl2">Évolution poids</div></div>
+    </div>
+    <div class="chart-card"><div class="chart-hd">Kcal / Jour (7 jours)</div><canvas id="kChart" height="120"></canvas></div>
+    <div class="goals-card">
+      <div class="sec-lbl">Objectifs quotidiens</div>
+      <div class="goal-row"><span class="goal-lbl2">Calories</span><span class="goal-val">2 300–2 500 kcal</span></div>
+      <div class="goal-row"><span class="goal-lbl2">Protéines</span><span class="goal-val">100 g</span></div>
+      <div class="goal-row"><span class="goal-lbl2">Glucides</span><span class="goal-val">317–356 g</span></div>
+      <div class="goal-row"><span class="goal-lbl2">Lipides</span><span class="goal-val">70–75 g</span></div>
+      <div class="goal-row"><span class="goal-lbl2">Prise de poids</span><span class="goal-val">+0,25 à +0,5 kg/sem</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bnav">
+  <button class="bnav-btn active" id="bn-menus" onclick="switchTab('menus',null,this)"><span class="bnav-ico">🍽</span><span class="bnav-txt">Menus</span></button>
+  <button class="bnav-btn" id="bn-recettes" onclick="switchTab('recettes',null,this)"><span class="bnav-ico">📖</span><span class="bnav-txt">Recettes</span></button>
+  <button class="bnav-btn" id="bn-poids" onclick="switchTab('poids',null,this)"><span class="bnav-ico">⚖️</span><span class="bnav-txt">Poids</span></button>
+  <button class="bnav-btn" id="bn-stats" onclick="switchTab('stats',null,this)"><span class="bnav-ico">📊</span><span class="bnav-txt">Stats</span></button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const TONIGHT = {
+  id: 'tonight-di', type: 'DI', label: 'Dîner ce soir', time: '21:00',
+  name: 'Steak sauté aux poivrons & riz',
+  kcal: 680, p: 42, c: 72, f: 18,
+  ingredients: ['200g steak tranché (décongelé)','2 poivrons Ardei Capia','1 oignon','2 gousses d\'ail','150g riz sec','2 c.s. sauce soja','Huile, sel, poivre'],
+  steps: ['Décongèle les steaks. Cuis le riz à l\'eau salée.','Fais revenir oignon et ail 2 min dans l\'huile.','Ajoute les poivrons en lamelles, cuis 3 min.','Monte à feu vif, ajoute le steak tranché, saisis 3–4 min.','Déglace avec la sauce soja, mélange 1 min. Sers sur le riz.'],
+  tip: 'Lance le riz en premier — il cuit pendant que tu prépares le reste.'
+};
+
+const WEEK_MENUS = [
+  // Lundi (0)
+  { slots: [
+    { id:'pt', type:'PT', label:'Petit-déjeuner', time:'10:30', color:'#C4A882',
+      a: { name:'Porridge avoine banane & lait amande', kcal:520, p:20, c:82, f:14,
+        ingredients:['80g flocons d\'avoine','300ml lait Alpro amande vanille','1 banane','1 pot cottage cheese 180g'],
+        steps:['Chauffe le lait Alpro à feu moyen.','Verse les flocons, remue 4 min.','Sers avec la banane en rondelles et le cottage cheese.'],
+        tip:'Commence la journée avec des glucides complexes pour un élan d\'énergie durable.' },
+      b: { name:'Œufs brouillés, pain complet & yaourt', kcal:480, p:26, c:52, f:18,
+        ingredients:['3 œufs','2 tranches pain complet','150g yaourt nature','1 pomme','Huile, sel'],
+        steps:['Bats les œufs, verse dans poêle huilée à feu doux.','Remue doucement jusqu\'à consistance crémeuse.','Sers avec le pain toasté, le yaourt et la pomme.'],
+        tip:'Les œufs brouillés à feu doux restent fondants — évite le feu fort.' }
+    },
+    { id:'co', type:'CO', label:'Collation', time:'13:00', color:'#D4B882',
+      a: { name:'Pomme + 2 œufs durs', kcal:250, p:13, c:18, f:11,
+        ingredients:['1 pomme','2 œufs'],
+        steps:['Cuis les œufs 9 min à l\'eau bouillante.','Écale, mange avec la pomme.'],
+        tip:'Prépare les œufs la veille pour gagner du temps.' },
+      b: { name:'Cottage cheese & fruits rouges', kcal:220, p:18, c:22, f:5,
+        ingredients:['1 pot cottage cheese 180g','1 poignée fruits rouges (frais ou surgelés)','1 c.c. miel (optionnel)'],
+        steps:['Verse le cottage cheese dans un bol.','Ajoute les fruits rouges par-dessus.','Sucre légèrement si besoin.'],
+        tip:'Collation très protéinée, parfaite entre les repas.' }
+    },
+    { id:'dj', type:'DJ', label:'Déjeuner', time:'15:30', color:'#9E7E5A',
+      a: { name:'Steak sauté poivrons & riz', kcal:680, p:42, c:72, f:18,
+        ingredients:['200g steak tranché','2 poivrons','1 oignon','150g riz sec','2 c.s. sauce soja','Huile'],
+        steps:['Cuis le riz.','Revenir oignon + poivrons 4 min.','Ajoute steak à feu vif, saisis 3–4 min.','Déglace sauce soja. Sers sur riz.'],
+        tip:'Le riz peut se préparer à l\'avance.' },
+      b: { name:'Poulet mariné yaourt, brocoli & riz', kcal:650, p:52, c:62, f:16,
+        ingredients:['200g filet de poulet','3 c.s. yaourt nature','Paprika, ail','1 tête brocoli','150g riz sec'],
+        steps:['Marine le poulet 30 min dans yaourt + paprika + ail.','Cuis le riz.','Cuis le poulet à la poêle 6 min/face.','Fais revenir le brocoli 6 min. Sers ensemble.'],
+        tip:'La marinade yaourt attendrit le poulet — même 30 min suffisent.' }
+    },
+    { id:'di', type:'DI', label:'Dîner', time:'19:30', color:'#C4936A',
+      a: { name:'Omelette champignons, épinards & fromage', kcal:420, p:28, c:8, f:30,
+        ingredients:['3 œufs','1 poignée champignons','1 poignée épinards','50g fromage râpé','Ail, huile'],
+        steps:['Revenir champignons + ail 4 min.','Ajoute épinards 2 min. Réserve.','Verse œufs battus dans poêle chaude.','Dépose garniture + fromage. Replie. Sers.'],
+        tip:'Dîner léger mais très protéiné — idéal pour la récupération nocturne.' },
+      b: { name:'Tilapia épinards & pommes de terre vapeur', kcal:480, p:38, c:45, f:12,
+        ingredients:['2 filets tilapia','1 poignée épinards','300g pommes de terre','Ail, huile, citron'],
+        steps:['Cuis les pommes de terre vapeur 15 min.','Revenir ail + épinards 3 min.','Cuis le tilapia à la poêle 3–4 min/face.','Sers tout ensemble avec un filet de citron.'],
+        tip:'Arrose le tilapia d\'un filet d\'huile d\'olive pour atteindre les lipides cibles.' }
+    }
+  ]},
+  // Mardi (1)
+  { slots: [
+    { id:'pt', type:'PT', label:'Petit-déjeuner', time:'10:30', color:'#C4A882',
+      a: { name:'Smoothie avoine, poire & amande', kcal:490, p:15, c:78, f:12,
+        ingredients:['300ml lait amande vanille','60g flocons d\'avoine','1 poire','1 pot cottage cheese 180g'],
+        steps:['Mixe tous les ingrédients 45 sec.','Verse dans un grand verre. Bois immédiatement.'],
+        tip:'Sans blender : porridge classique + poire à côté.' },
+      b: { name:'Porridge avoine chocolat & banane', kcal:530, p:18, c:86, f:12,
+        ingredients:['80g flocons d\'avoine','300ml lait amande','1 banane','1 c.c. cacao en poudre'],
+        steps:['Chauffe le lait avec le cacao.','Ajoute les flocons, remue 4 min.','Sers avec la banane en rondelles.'],
+        tip:'Le cacao ajoute des antioxydants sans sucre ajouté.' }
+    },
+    { id:'co', type:'CO', label:'Collation', time:'13:00', color:'#D4B882',
+      a: { name:'Prune + yaourt nature', kcal:200, p:8, c:28, f:5,
+        ingredients:['2 prunes','150g yaourt nature'],
+        steps:['Lave et coupe les prunes.','Sers avec le yaourt.'],
+        tip:'Riche en sucres naturels — parfait avant une séance de sport.' },
+      b: { name:'2 œufs durs + prune', kcal:240, p:13, c:14, f:11,
+        ingredients:['2 œufs','2 prunes'],
+        steps:['Cuis les œufs 9 min.','Écale, mange avec les prunes.'],
+        tip:'Collation nomade parfaite — prépare les œufs la veille.' }
+    },
+    { id:'dj', type:'DJ', label:'Déjeuner', time:'15:30', color:'#9E7E5A',
+      a: { name:'Bœuf haché tomate, haricots & riz', kcal:720, p:45, c:85, f:16,
+        ingredients:['250g viande hachée','1 boîte tomates concassées','1 boîte haricots blancs','1 oignon','Paprika, cumin','150g riz'],
+        steps:['Revenir oignon dans l\'huile.','Ajoute viande, cuis jusqu\'à dorure.','Ajoute tomates + haricots. Assaisonne.','Mijote 20 min. Sers sur riz.'],
+        tip:'Prépare le double — se conserve 2 jours au frigo.' },
+      b: { name:'Bowl thon, riz & légumes croquants', kcal:620, p:38, c:75, f:14,
+        ingredients:['1 boîte thon','150g riz','1 carotte râpée','2 tomates','2 c.s. sauce soja','Huile d\'olive'],
+        steps:['Cuis le riz, laisse refroidir.','Assemble riz + thon + carotte + tomates.','Arrose sauce soja + huile. Mélange.'],
+        tip:'Idéal en meal-prep — prépare 3 portions à la fois.' }
+    },
+    { id:'di', type:'DI', label:'Dîner', time:'19:30', color:'#C4936A',
+      a: { name:'Soupe de poulet, carottes & riz', kcal:520, p:35, c:58, f:12,
+        ingredients:['200g filet de poulet','2 carottes','1 oignon','80g riz','1,5L eau, sel, origan'],
+        steps:['Revenir oignon 2 min.','Ajoute carottes + poulet entier. Couvre d\'eau.','Porte à ébullition, cuis 20 min.','Émiette le poulet. Ajoute le riz, cuis 10 min.'],
+        tip:'Soupe réconfortante — encore meilleure le lendemain.' },
+      b: { name:'Pâtes au thon, tomates & courgette', kcal:580, p:32, c:74, f:14,
+        ingredients:['1 boîte thon','120g pâtes','2 tomates','1 courgette','Ail, origan, huile d\'olive'],
+        steps:['Cuis les pâtes al dente.','Revenir ail + tomates + courgette 10 min.','Ajoute thon égoutté, mélange 2 min.','Verse sur les pâtes + filet d\'huile.'],
+        tip:'Garde 2 c.s. d\'eau de cuisson pour lier la sauce.' }
+    }
+  ]},
+  // Mercredi (2)
+  { slots: [
+    { id:'pt', type:'PT', label:'Petit-déjeuner', time:'10:30', color:'#C4A882',
+      a: { name:'Porridge avoine, poire & yaourt', kcal:510, p:20, c:80, f:10,
+        ingredients:['80g flocons d\'avoine','300ml lait amande','1 poire','150g yaourt nature'],
+        steps:['Prépare le porridge au lait amande 5 min.','Verse dans un bol.','Ajoute la poire en lamelles + yaourt à côté.'],
+        tip:'Commence la journée avec glucides complexes + protéines.' },
+      b: { name:'Pancakes avoine & banane', kcal:540, p:22, c:75, f:16,
+        ingredients:['80g flocons d\'avoine mixés','2 œufs','1 banane écrasée','100ml lait amande','Huile pour cuisson'],
+        steps:['Mixe les flocons en poudre.','Mélange farine d\'avoine + œufs + banane + lait.','Cuis en petites crêpes épaisses 2–3 min/face.','Sers avec une touche de yaourt.'],
+        tip:'La banane sucre naturellement — pas besoin de sucre ajouté.' }
+    },
+    { id:'co', type:'CO', label:'Collation', time:'13:00', color:'#D4B882',
+      a: { name:'Cottage cheese & pomme', kcal:220, p:12, c:24, f:5,
+        ingredients:['1 pot cottage cheese 180g','1 pomme'],
+        steps:['Sers le cottage cheese dans un bol.','Coupe la pomme en tranches. Mange ensemble.'],
+        tip:'Très protéiné — idéal 30 min avant l\'activité physique.' },
+      b: { name:'Smoothie yaourt & fruits', kcal:250, p:10, c:32, f:7,
+        ingredients:['150g yaourt nature','200ml lait amande','1 banane','1 poignée fraises'],
+        steps:['Mixe tous les ingrédients 30 sec.','Bois immédiatement.'],
+        tip:'Ajoute une poignée de flocons d\'avoine pour plus de satiété.' }
+    },
+    { id:'dj', type:'DJ', label:'Déjeuner', time:'15:30', color:'#9E7E5A',
+      a: { name:'Steak haché & pommes de terre rôties', kcal:700, p:46, c:65, f:22,
+        ingredients:['200g viande hachée','300g pommes de terre','1 oignon','2 gousses ail','Huile, thym, sel'],
+        steps:['Rôtis les pommes de terre en cubes au four 200°C 25 min.','Forme des galettes de viande hachée.','Cuis 4 min/face à la poêle.','Sers avec les pommes de terre et l\'oignon revenu.'],
+        tip:'Les pommes de terre peuvent se préparer à l\'avance.' },
+      b: { name:'Cocotte bœuf, carottes & riz', kcal:680, p:44, c:72, f:18,
+        ingredients:['250g viande bœuf en morceaux','2 carottes','1 oignon','1 boîte tomates','150g riz','Herbes de Provence'],
+        steps:['Dore la viande en cocotte.','Ajoute carottes + oignon + tomates + eau.','Assaisonne, mijote 45 min à couvert.','Sers avec le riz cuit à part.'],
+        tip:'Encore meilleur réchauffé le lendemain.' }
+    },
+    { id:'di', type:'DI', label:'Dîner', time:'19:30', color:'#C4936A',
+      a: { name:'Pâtes crémeuses cottage cheese & thon', kcal:590, p:36, c:72, f:16,
+        ingredients:['120g pâtes','1 boîte thon','1 pot cottage cheese 180g','2 gousses ail','Origan, sel, poivre'],
+        steps:['Cuis les pâtes. Réserve 2 c.s. eau de cuisson.','Revenir ail 1 min.','Ajoute cottage cheese + eau de cuisson. Sauce crémeuse.','Ajoute thon + origan. Mélange avec les pâtes.'],
+        tip:'L\'eau de cuisson lie la sauce — ne l\'oublie pas !' },
+      b: { name:'Omelette 4 œufs, légumes & pommes de terre', kcal:560, p:32, c:48, f:24,
+        ingredients:['4 œufs','1 courgette','1 tomate','200g pommes de terre cuites','50g fromage','Huile, sel'],
+        steps:['Revenir courgette et pommes de terre 5 min.','Verse les œufs battus par-dessus.','Cuis à feu moyen, ajoute fromage + tomate.','Replie ou sers à plat.'],
+        tip:'Version copieuse pour bien récupérer après une séance sportive.' }
+    }
+  ]},
+  // Jeudi (3)
+  { slots: [
+    { id:'pt', type:'PT', label:'Petit-déjeuner', time:'10:30', color:'#C4A882',
+      a: { name:'Bowl avoine, fruits & cottage cheese', kcal:520, p:22, c:76, f:12,
+        ingredients:['80g flocons d\'avoine','300ml lait amande','1 pot cottage cheese','1 pomme','1 prune'],
+        steps:['Prépare le porridge au lait amande 5 min.','Verse dans un grand bol.','Ajoute cottage cheese + fruits en morceaux.'],
+        tip:'Le cottage cheese apporte une dose protéique sans alourdir.' },
+      b: { name:'Tartines pain complet, œufs & avocat', kcal:500, p:24, c:48, f:22,
+        ingredients:['2 tranches pain complet','2 œufs','½ avocat','1 tomate','Sel, poivre, citron'],
+        steps:['Cuis les œufs au plat ou pochés.','Écrase l\'avocat avec citron + sel.','Étale sur le pain toasté. Dépose les œufs + rondelles de tomate.'],
+        tip:'L\'avocat apporte les bons lipides et évite les fringales du matin.' }
+    },
+    { id:'co', type:'CO', label:'Collation', time:'13:00', color:'#D4B882',
+      a: { name:'Yaourt nature & prunes', kcal:210, p:8, c:26, f:5,
+        ingredients:['150g yaourt nature','2 prunes'],
+        steps:['Sers le yaourt dans un bol.','Coupe les prunes en quartiers. Mange ensemble.'],
+        tip:'Simple et efficace pour couper la faim.' },
+      b: { name:'Poignée de noix & pomme', kcal:280, p:6, c:22, f:18,
+        ingredients:['30g noix mélangées','1 pomme'],
+        steps:['Mange les noix avec la pomme.'],
+        tip:'Les noix apportent des oméga-3 et des graisses de qualité.' }
+    },
+    { id:'dj', type:'DJ', label:'Déjeuner', time:'15:30', color:'#9E7E5A',
+      a: { name:'Poulet rôti, champignons & carottes', kcal:560, p:46, c:38, f:20,
+        ingredients:['200g filet de poulet','1 paquet champignons','2 carottes','Ail, origan, huile'],
+        steps:['Préchauffe four 200°C.','Dispose poulet + champignons + carottes en plat.','Arrose d\'huile, assaisonne. Enfourne 25–30 min.'],
+        tip:'Tout-en-un au four — zéro surveillance.' },
+      b: { name:'Riz sauté thon, légumes & sauce soja', kcal:620, p:38, c:75, f:14,
+        ingredients:['1 boîte thon','200g riz cuit','1 carotte','1 courgette','2 c.s. sauce soja','Ail, huile'],
+        steps:['Revenir ail + légumes en dés 5 min.','Ajoute le riz cuit, fais sauter 3 min à feu vif.','Ajoute thon + sauce soja. Mélange et sers.'],
+        tip:'Idéal pour utiliser le riz de la veille.' }
+    },
+    { id:'di', type:'DI', label:'Dîner', time:'19:30', color:'#C4936A',
+      a: { name:'Soupe lentilles & légumes', kcal:480, p:26, c:66, f:8,
+        ingredients:['200g lentilles corail','2 carottes','1 oignon','2 tomates','Cumin, curcuma, sel'],
+        steps:['Revenir oignon 2 min.','Ajoute carottes + tomates + lentilles + 1L eau.','Cuis 25 min. Assaisonne. Mixe si souhaité.'],
+        tip:'Les lentilles corail cuisent vite et sont très rassasiantes.' },
+      b: { name:'Tilapia, épinards & riz', kcal:510, p:40, c:52, f:14,
+        ingredients:['2 filets tilapia','1 poignée épinards','150g riz cuit','Ail, citron, huile d\'olive'],
+        steps:['Cuis le riz.','Revenir ail + épinards 3 min.','Cuis tilapia à la poêle 3–4 min/face.','Sers avec le riz et les épinards.'],
+        tip:'Repas léger et digeste parfait pour le soir.' }
+    }
+  ]},
+  // Vendredi (4)
+  { slots: [
+    { id:'pt', type:'PT', label:'Petit-déjeuner', time:'10:30', color:'#C4A882',
+      a: { name:'Porridge avoine, banane & beurre d\'amande', kcal:540, p:18, c:82, f:15,
+        ingredients:['80g flocons d\'avoine','300ml lait amande','1 banane','1 c.s. beurre d\'amande'],
+        steps:['Prépare le porridge 4 min.','Verse dans un bol.','Ajoute la banane en rondelles + beurre d\'amande.'],
+        tip:'Le beurre d\'amande apporte des lipides sains et prolonge la satiété.' },
+      b: { name:'Œufs cocotte, tomates & pain complet', kcal:500, p:26, c:50, f:20,
+        ingredients:['3 œufs','2 tomates','2 tranches pain complet','Huile d\'olive, origan, sel'],
+        steps:['Coupe les tomates, reviens-les 3 min avec origan.','Casse les œufs sur les tomates, cuis couvert 4 min.','Sers avec le pain toasté.'],
+        tip:'Rapide et complet — un classique du brunch sain.' }
+    },
+    { id:'co', type:'CO', label:'Collation', time:'13:00', color:'#D4B882',
+      a: { name:'Smoothie banane, yaourt & amande', kcal:300, p:10, c:48, f:7,
+        ingredients:['150g yaourt','250ml lait amande','1 banane'],
+        steps:['Mixe 30 sec. Bois immédiatement.'],
+        tip:'Collation liquide rapide entre deux activités.' },
+      b: { name:'Cottage cheese & 1 banane', kcal:260, p:16, c:30, f:5,
+        ingredients:['1 pot cottage cheese 180g','1 banane'],
+        steps:['Écrase légèrement la banane dans le cottage cheese.','Mélange et déguste.'],
+        tip:'Très riche en protéines — idéal après une séance sportive.' }
+    },
+    { id:'dj', type:'DJ', label:'Déjeuner', time:'15:30', color:'#9E7E5A',
+      a: { name:'Braisé de bœuf, légumes & pommes de terre', kcal:750, p:52, c:62, f:22,
+        ingredients:['250g bœuf à braiser','2 carottes','300g pommes de terre','1 oignon','1 boîte tomates','Herbes, sel'],
+        steps:['Dore le bœuf en cocotte.','Ajoute légumes + tomates + eau.','Cuis à feu doux 1h30 (ou 45 min cocotte-minute).','Sers en assiette creuse avec la sauce.'],
+        tip:'Prépare la veille — encore meilleur réchauffé.' },
+      b: { name:'Poulet sauté légumes & pâtes complètes', kcal:680, p:50, c:68, f:18,
+        ingredients:['200g filet de poulet','120g pâtes complètes','1 poivron','1 courgette','Ail, origan, huile d\'olive'],
+        steps:['Cuis les pâtes al dente.','Revenir poulet en dés + légumes 8 min.','Ajoute origan + ail + filet d\'huile.','Mélange avec les pâtes.'],
+        tip:'Les pâtes complètes apportent plus de fibres que les blanches.' }
+    },
+    { id:'di', type:'DI', label:'Dîner', time:'19:30', color:'#C4936A',
+      a: { name:'Salade steak froid, tomates & fromage', kcal:450, p:35, c:12, f:28,
+        ingredients:['150g steak froid tranché','2 tomates','50g fromage (feta ou autre)','1 oignon rouge','Huile d\'olive, origan'],
+        steps:['Tranche finement le steak froid.','Coupe tomates + oignon + fromage.','Mélange tout dans un saladier.','Assaisonne huile d\'olive + origan.'],
+        tip:'Repas sans cuisson — parfait pour les soirs chargés.' },
+      b: { name:'Soupe de lentilles & pain complet', kcal:430, p:24, c:58, f:10,
+        ingredients:['200g lentilles corail','1 oignon','2 carottes','Cumin, sel','2 tranches pain complet'],
+        steps:['Prépare la soupe (voir recette jeudi).','Sers avec le pain complet toasté.'],
+        tip:'Rapide si tu as préparé la soupe à l\'avance.' }
+    }
+  ]},
+  // Samedi (5)
+  { slots: [
+    { id:'pt', type:'PT', label:'Petit-déjeuner', time:'10:30', color:'#C4A882',
+      a: { name:'Grande omelette légumes & riz', kcal:560, p:28, c:52, f:22,
+        ingredients:['4 œufs','1 poivron','1 tomate','Épinards','50g fromage râpé','150g riz cuit'],
+        steps:['Revenir poivron + épinards 4 min.','Verse les 4 œufs battus.','Cuis 3 min, ajoute fromage + tomate.','Sers avec le riz chaud.'],
+        tip:'Le samedi, prends le temps de faire un vrai brunch complet.' },
+      b: { name:'Pancakes protéinés avoine, cottage & fruits', kcal:530, p:30, c:64, f:14,
+        ingredients:['60g flocons d\'avoine mixés','1 pot cottage cheese 180g','2 œufs','1 banane','Huile pour cuisson'],
+        steps:['Mixe tous les ingrédients ensemble.','Cuis en petites galettes 2 min/face.','Sers avec des fruits frais.'],
+        tip:'Pancakes très protéinés grâce au cottage cheese.' }
+    },
+    { id:'co', type:'CO', label:'Collation', time:'13:00', color:'#D4B882',
+      a: { name:'Smoothie amande, banane & poire', kcal:300, p:10, c:48, f:7,
+        ingredients:['250ml lait amande','1 banane','1 poire','100g yaourt'],
+        steps:['Mixe tout 30 sec. Sers immédiatement.'],
+        tip:'Smoothie week-end — ajoute une pincée de cannelle pour le goût.' },
+      b: { name:'Yaourt + poignée noix + fruit', kcal:320, p:12, c:28, f:16,
+        ingredients:['150g yaourt nature','30g noix mélangées','1 pomme ou poire'],
+        steps:['Verse le yaourt dans un bol.','Concasse les noix par-dessus.','Mange avec le fruit.'],
+        tip:'Les noix apportent des oméga-3 et prolongent la satiété.' }
+    },
+    { id:'dj', type:'DJ', label:'Déjeuner', time:'15:30', color:'#9E7E5A',
+      a: { name:'Burger bowl viande hachée & riz', kcal:700, p:46, c:70, f:20,
+        ingredients:['200g viande hachée','150g riz','2 tomates','1 courgette','1 oignon','Sauce soja, huile'],
+        steps:['Forme des galettes. Cuis 4 min/face à la poêle.','Cuis riz. Revenir courgette + oignon 5 min.','Assemble riz + galette + légumes + tomates. Sauce soja.'],
+        tip:'Toute la satisfaction d\'un burger sans le pain — plus de glucides complexes.' },
+      b: { name:'Tajine de poulet, légumes & semoule', kcal:680, p:48, c:72, f:16,
+        ingredients:['200g poulet','2 carottes','1 courgette','1 oignon','150g semoule','Cumin, curcuma, paprika'],
+        steps:['Dore le poulet en morceaux.','Ajoute légumes + épices + eau. Mijote 30 min.','Prépare la semoule (eau bouillante 5 min).','Sers le tajine sur la semoule.'],
+        tip:'Plat savoureux et nutritif — les épices aident la digestion.' }
+    },
+    { id:'di', type:'DI', label:'Dîner', time:'19:30', color:'#C4936A',
+      a: { name:'Poulet rôti champignons, carottes & salade', kcal:480, p:44, c:22, f:20,
+        ingredients:['200g filet de poulet','1 paquet champignons','2 carottes','Salade verte','Huile d\'olive, herbes'],
+        steps:['Rôtis poulet + champignons + carottes 25 min à 200°C.','Prépare la salade.','Sers ensemble avec un filet d\'huile d\'olive.'],
+        tip:'Dîner léger mais complet après une journée chargée.' },
+      b: { name:'Pâtes saumon fumé & crème légère', kcal:520, p:36, c:60, f:16,
+        ingredients:['120g pâtes','100g saumon fumé','100ml crème légère','Aneth, citron, sel'],
+        steps:['Cuis les pâtes al dente.','Mélange crème + aneth + jus de citron dans une poêle froide.','Ajoute les pâtes chaudes + saumon émietté.','Mélange à feu doux 1 min. Sers.'],
+        tip:'Le saumon fumé est riche en oméga-3 — excellent pour la récupération.' }
+    }
+  ]},
+  // Dimanche (6)
+  { slots: [
+    { id:'pt', type:'PT', label:'Petit-déjeuner', time:'10:30', color:'#C4A882',
+      a: { name:'Grand porridge royal avoine & fruits', kcal:550, p:22, c:82, f:12,
+        ingredients:['80g flocons d\'avoine','300ml lait amande','1 pot cottage cheese','1 pomme','1 prune'],
+        steps:['Prépare le porridge 5 min.','Verse dans un grand bol.','Ajoute cottage cheese + fruits en morceaux.','Mange lentement — c\'est le dimanche !'],
+        tip:'Le grand porridge dominical — prends le temps de bien manger.' },
+      b: { name:'Brunch complet : œufs bénédictine légère', kcal:520, p:28, c:46, f:22,
+        ingredients:['3 œufs pochés','2 tranches pain complet','2 tranches jambon','1 tomate','Huile d\'olive'],
+        steps:['Cuis les œufs pochés 3 min dans eau frémissante + vinaigre.','Toaste le pain.','Dispose jambon + œufs + tomate sur le pain.','Assaisonne huile d\'olive + sel + poivre.'],
+        tip:'Le dimanche est fait pour prendre soin de soi — ce brunch le mérite.' }
+    },
+    { id:'co', type:'CO', label:'Collation', time:'13:00', color:'#D4B882',
+      a: { name:'Smoothie yaourt, banane & lait amande', kcal:280, p:14, c:38, f:7,
+        ingredients:['150g yaourt','250ml lait amande','1 banane'],
+        steps:['Mixe 30 sec. Sers dans un verre.'],
+        tip:'Collation légère avant le grand déjeuner dominical.' },
+      b: { name:'Cottage cheese, miel & noix', kcal:310, p:18, c:24, f:14,
+        ingredients:['1 pot cottage cheese 180g','1 c.c. miel','20g noix','Cannelle'],
+        steps:['Verse le cottage cheese dans un bol.','Ajoute miel + noix concassées + cannelle.'],
+        tip:'Très protéiné et savoureux — une douceur sans culpabilité.' }
+    },
+    { id:'dj', type:'DJ', label:'Déjeuner', time:'15:30', color:'#9E7E5A',
+      a: { name:'Grande cocotte dominicale : bœuf & légumes', kcal:780, p:55, c:68, f:24,
+        ingredients:['300g bœuf à braiser','2 carottes','3 pommes de terre','1 courgette','1 oignon','1 boîte tomates'],
+        steps:['Dore le bœuf en cocotte sur toutes faces.','Ajoute tous les légumes en gros morceaux.','Verse tomates + eau. Assaisonne généreusement.','Cuis à feu doux 1h30 ou 45 min cocotte-minute.'],
+        tip:'Le plat du dimanche — cuisine pour 2 jours en une fois.' },
+      b: { name:'Rôti de poulet entier & gratin de pommes de terre', kcal:740, p:58, c:58, f:24,
+        ingredients:['400g poulet (cuisses ou filets)','400g pommes de terre','2 oignons','Huile d\'olive, thym, romarin'],
+        steps:['Préchauffe four 180°C.','Dispose poulet + pommes de terre en rondelles + oignons.','Arrose huile d\'olive, assaisonne herbes.','Enfourne 45 min en arrosant à mi-cuisson.'],
+        tip:'Plat festif sans complexité — laisse le four travailler.' }
+    },
+    { id:'di', type:'DI', label:'Dîner', time:'19:30', color:'#C4936A',
+      a: { name:'Pâtes crémeuses cottage cheese & thon', kcal:590, p:36, c:72, f:16,
+        ingredients:['120g pâtes','1 boîte thon','1 pot cottage cheese','Ail, origan, sel'],
+        steps:['Cuis les pâtes. Réserve l\'eau de cuisson.','Revenir ail. Ajoute cottage cheese + eau de cuisson.','Mélange avec thon + origan. Verse sur les pâtes.'],
+        tip:'Dîner du dimanche soir facile — laisse la cuisine pour demain.' },
+      b: { name:'Riz cantonnais léger aux œufs & légumes', kcal:560, p:32, c:70, f:18,
+        ingredients:['200g riz cuit','3 œufs','1 carotte','Petits pois','Sauce soja, ail, huile'],
+        steps:['Revenir ail + carotte en dés + petits pois 4 min.','Pousse les légumes, verse les œufs battus, brouille.','Ajoute le riz froid, mélange à feu vif 3 min.','Arrose sauce soja. Sers immédiatement.'],
+        tip:'Le riz de la veille est idéal — il frite mieux que le riz frais.' }
+    }
+  ]}
+];
+
+// STATE
+let dateOffset = 0;
+const TODAY_STR = '2026-06-24';
+
+const S = {
+  get: k => { try { return JSON.parse(localStorage.getItem('nv3_'+k)); } catch { return null; } },
+  set: (k,v) => { try { localStorage.setItem('nv3_'+k, JSON.stringify(v)); } catch {} }
+};
+
+function dsOf(off) {
+  const d = new Date(TODAY_STR);
+  d.setDate(d.getDate() + off);
+  return d.toISOString().split('T')[0];
+}
+function dayIdx(ds) {
+  const d = new Date(ds+'T12:00:00');
+  return (d.getDay()+6)%7;
+}
+
+const FRD = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+const FRM = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+
+function renderDate() {
+  const ds = dsOf(dateOffset);
+  const d = new Date(ds+'T12:00:00');
+  document.getElementById('dateTxt').textContent = FRD[d.getDay()] + ' ' + d.getDate() + ' ' + FRM[d.getMonth()];
+}
+
+function shift(delta) { dateOffset += delta; renderAll(); }
+function goToday() { dateOffset = 0; renderAll(); }
+
+function updateMacrosFromValues(kcal, p, c, f) {
+  document.getElementById('mKcal').textContent = kcal;
+  document.getElementById('mProt').textContent = p + 'g';
+  document.getElementById('mCarb').textContent = c + 'g';
+  document.getElementById('mFat').textContent = f + 'g';
+  const pctK = Math.min(100, Math.round(kcal/2400*100));
+  const pctP = Math.min(100, Math.round(p/100*100));
+  const pctC = Math.min(100, Math.round(c/336*100));
+  const pctF = Math.min(100, Math.round(f/72*100));
+  document.getElementById('bf-k').style.width = pctK + '%';
+  document.getElementById('bf-p').style.width = pctP + '%';
+  document.getElementById('bf-c').style.width = pctC + '%';
+  document.getElementById('bf-f').style.width = pctF + '%';
+  document.getElementById('bp-k').textContent = pctK + '%';
+  document.getElementById('bp-p').textContent = pctP + '%';
+  document.getElementById('bp-c').textContent = pctC + '%';
+  document.getElementById('bp-f').textContent = pctF + '%';
+}
+
+function updateProgress(done, total) {
+  const pct = total > 0 ? Math.round(done/total*100) : 0;
+  document.getElementById('progFill').style.width = pct + '%';
+  document.getElementById('progLbl').textContent = done + '/' + total + ' repas validé' + (done > 1 ? 's' : '');
+}
+
+function renderDayScroll() {
+  const scroll = document.getElementById('dayScroll');
+  scroll.innerHTML = '';
+  for (let i = -3; i <= 7; i++) {
+    const ds = dsOf(i);
+    const d = new Date(ds+'T12:00:00');
+    const chip = document.createElement('button');
+    chip.className = 'day-chip' + (i === dateOffset ? ' active' : '');
+    const hasChoices = ds === TODAY_STR ? S.get('done_tonight') === true : checkHasData(ds);
+    if (hasChoices && i !== dateOffset) chip.classList.add('has-data');
+    const dayNames = ['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
+    chip.textContent = dayNames[d.getDay()] + ' ' + d.getDate();
+    chip.onclick = () => { dateOffset = i; renderAll(); };
+    scroll.appendChild(chip);
+  }
+}
+
+function checkHasData(ds) {
+  const di = dayIdx(ds);
+  const dayMenu = WEEK_MENUS[di];
+  if (!dayMenu) return false;
+  return dayMenu.slots.some(s => S.get('done_'+ds+'_'+s.id) === true);
+}
+
+function buildSlotHTML(slot, ds, chosen, isDone) {
+  const a = slot.a, b = slot.b;
+  const chosenKey = 'choice_'+ds+'_'+slot.id;
+  const doneKey = 'done_'+ds+'_'+slot.id;
+
+  const aChosen = chosen === 'a';
+  const bChosen = chosen === 'b';
+
+  return `
+    <div class="slot-header">
+      <div class="slot-dot" style="background:${slot.color}"></div>
+      <div class="slot-type">${slot.label}</div>
+      <div class="slot-time">${slot.time}</div>
+    </div>
+    <div class="ab-row">
+      <div class="ab-card option-a${aChosen ? ' chosen-a' : ''}" id="card-a-${ds}-${slot.id}">
+        <div class="ab-badge">A</div>
+        <div class="ab-name">${a.name}</div>
+        <div class="ab-macros">
+          <span class="ab-tag k">${a.kcal} kcal</span>
+          <span class="ab-tag p">💪 ${a.p}g</span>
+          <span class="ab-tag c">🌾 ${a.c}g</span>
+          <span class="ab-tag f">🥑 ${a.f}g</span>
+        </div>
+        <button class="ab-choose-btn" onclick="chooseOption('${ds}','${slot.id}','a')">${aChosen && isDone ? '✓ Mangé !' : aChosen ? 'Sélectionné — Valider ?' : 'Choisir A'}</button>
+        ${aChosen ? '<div class="chosen-mark">✓ Option choisie</div>' : ''}
+        <button class="rec-toggle" onclick="toggleRecipe('rec-a-${ds}-${slot.id}')">▾ Recette</button>
+        <div class="recipe-panel" id="rec-a-${ds}-${slot.id}">
+          <div class="rec-lbl">Ingrédients</div>
+          <ul class="ingr-list">${a.ingredients.map(i=>`<li>${i}</li>`).join('')}</ul>
+          <div class="rec-lbl">Préparation</div>
+          <ol class="steps-list">${a.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+          ${a.tip ? `<div class="tip-box">✦ ${a.tip}</div>` : ''}
+        </div>
+      </div>
+      <div class="ab-card option-b${bChosen ? ' chosen-b' : ''}" id="card-b-${ds}-${slot.id}">
+        <div class="ab-badge">B</div>
+        <div class="ab-name">${b.name}</div>
+        <div class="ab-macros">
+          <span class="ab-tag k">${b.kcal} kcal</span>
+          <span class="ab-tag p">💪 ${b.p}g</span>
+          <span class="ab-tag c">🌾 ${b.c}g</span>
+          <span class="ab-tag f">🥑 ${b.f}g</span>
+        </div>
+        <button class="ab-choose-btn" onclick="chooseOption('${ds}','${slot.id}','b')">${bChosen && isDone ? '✓ Mangé !' : bChosen ? 'Sélectionné — Valider ?' : 'Choisir B'}</button>
+        ${bChosen ? '<div class="chosen-mark">✓ Option choisie</div>' : ''}
+        <button class="rec-toggle" onclick="toggleRecipe('rec-b-${ds}-${slot.id}')">▾ Recette</button>
+        <div class="recipe-panel" id="rec-b-${ds}-${slot.id}">
+          <div class="rec-lbl">Ingrédients</div>
+          <ul class="ingr-list">${b.ingredients.map(i=>`<li>${i}</li>`).join('')}</ul>
+          <div class="rec-lbl">Préparation</div>
+          <ol class="steps-list">${b.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+          ${b.tip ? `<div class="tip-box">✦ ${b.tip}</div>` : ''}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function chooseOption(ds, slotId, opt) {
+  const chosenKey = 'choice_'+ds+'_'+slotId;
+  const doneKey = 'done_'+ds+'_'+slotId;
+  const prev = S.get(chosenKey);
+  const isDone = S.get(doneKey) === true;
+
+  if (prev === opt) {
+    // toggle done
+    S.set(doneKey, !isDone);
+    showToast(isDone ? 'Repas dévalidé' : '✓ Repas validé !');
+  } else {
+    S.set(chosenKey, opt);
+    S.set(doneKey, false);
+    showToast('Option ' + opt.toUpperCase() + ' sélectionnée');
+  }
+  renderMeals();
+}
+
+function toggleTonightDone(btn) {
+  const done = S.get('done_tonight') === true;
+  S.set('done_tonight', !done);
+  showToast(done ? 'Repas dévalidé' : '✓ Premier repas validé ! 🎉');
+  renderMeals();
+}
+
+function toggleRecipe(id) {
+  const panel = document.getElementById(id);
+  if (panel) panel.classList.toggle('open');
+}
+
+function buildTonightCard() {
+  const done = S.get('done_tonight') === true;
+  const m = TONIGHT;
+  return `
+    <div class="tonight-wrap">
+      <div class="tonight-hd">
+        <div class="tonight-icon">🌙</div>
+        <div>
+          <div class="tonight-label">Ce soir — Premier repas du programme</div>
+          <div class="tonight-sub">${m.time} · ${m.kcal} kcal · ${m.p}g prot · ${m.c}g gluc · ${m.f}g lip</div>
+        </div>
+      </div>
+      <div style="padding:14px">
+        <div style="font-family:'Cormorant Garamond',serif;font-size:1.15rem;font-weight:500;color:var(--text);margin-bottom:12px">${m.name}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">
+          <span class="ab-tag k">${m.kcal} kcal</span>
+          <span class="ab-tag p">💪 ${m.p}g prot.</span>
+          <span class="ab-tag c">🌾 ${m.c}g gluc.</span>
+          <span class="ab-tag f">🥑 ${m.f}g lip.</span>
+        </div>
+        <button style="width:100%;padding:10px;border-radius:10px;border:2px solid var(--brown);background:${done?'var(--brown)':'transparent'};font-size:0.78rem;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;color:${done?'#fff':'var(--brown-dark)'};transition:all 0.15s;margin-bottom:12px"
+                onclick="toggleTonightDone(this)">${done ? '✓ Repas validé !' : 'Marquer comme mangé'}</button>
+        <details>
+          <summary style="cursor:pointer;font-size:0.68rem;font-weight:600;color:var(--muted);list-style:none;text-align:center">▾ Voir la recette</summary>
+          <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
+            <div class="rec-lbl">Ingrédients</div>
+            <ul class="ingr-list">${m.ingredients.map(i=>`<li>${i}</li>`).join('')}</ul>
+            <div class="rec-lbl" style="margin-top:10px">Préparation</div>
+            <ol class="steps-list">${m.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+            ${m.tip ? `<div class="tip-box">✦ ${m.tip}</div>` : ''}
+          </div>
+        </details>
+      </div>
+    </div>`;
+}
+
+function renderMeals() {
+  const area = document.getElementById('mealsArea');
+  area.innerHTML = '';
+  const ds = dsOf(dateOffset);
+
+  if (ds === TODAY_STR) {
+    area.innerHTML = buildTonightCard();
+    const done = S.get('done_tonight') === true;
+    if (done) updateMacrosFromValues(TONIGHT.kcal, TONIGHT.p, TONIGHT.c, TONIGHT.f);
+    else updateMacrosFromValues(0,0,0,0);
+    updateProgress(done ? 1 : 0, 1);
+    return;
+  }
+
+  const di = dayIdx(ds);
+  const dayMenu = WEEK_MENUS[di];
+  if (!dayMenu) { area.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted);font-size:0.85rem">Aucun menu pour ce jour.</div>'; return; }
+
+  let totalDone = 0;
+  let tot = {kcal:0, p:0, c:0, f:0};
+
+  dayMenu.slots.forEach(slot => {
+    const chosenKey = 'choice_'+ds+'_'+slot.id;
+    const doneKey = 'done_'+ds+'_'+slot.id;
+    const chosen = S.get(chosenKey);
+    const isDone = S.get(doneKey) === true;
+
+    if (isDone && chosen) {
+      const meal = slot[chosen];
+      tot.kcal += meal.kcal; tot.p += meal.p; tot.c += meal.c; tot.f += meal.f;
+      totalDone++;
+    }
+
+    const slotEl = document.createElement('div');
+    slotEl.className = 'meal-slot';
+    slotEl.innerHTML = buildSlotHTML(slot, ds, chosen, isDone);
+    area.appendChild(slotEl);
+  });
+
+  updateMacrosFromValues(tot.kcal, tot.p, tot.c, tot.f);
+  updateProgress(totalDone, dayMenu.slots.length);
+}
+
+function saveNote() {
+  const ds = dsOf(dateOffset);
+  S.set('note_'+ds, document.getElementById('noteTa').value);
+}
+
+function loadNote() {
+  const ds = dsOf(dateOffset);
+  const note = S.get('note_'+ds);
+  document.getElementById('noteTa').value = note || '';
+}
+
+function renderAll() {
+  renderDate();
+  renderDayScroll();
+  renderMeals();
+  loadNote();
+  updateStreak();
+}
+
+function updateStreak() {
+  let streak = 0;
+  let i = 0;
+  while (true) {
+    const ds = dsOf(-i);
+    const di = dayIdx(ds);
+    if (ds === TODAY_STR) { const d = S.get('done_tonight'); if (d === true) streak++; else if (i > 0) break; }
+    else {
+      const dm = WEEK_MENUS[di];
+      if (!dm) { if (i > 0) break; }
+      else {
+        const anyDone = dm.slots.some(s => S.get('done_'+ds+'_'+s.id) === true);
+        if (anyDone) streak++;
+        else if (i > 0) break;
+      }
+    }
+    i++;
+    if (i > 60) break;
+  }
+  document.getElementById('streakNum').textContent = streak;
+}
+
+// WEIGHT
+function saveWeight() {
+  const val = parseFloat(document.getElementById('wInput').value);
+  if (isNaN(val) || val < 30 || val > 200) { showToast('Poids invalide'); return; }
+  const ds = dsOf(dateOffset);
+  const hist = S.get('weights') || [];
+  const existing = hist.findIndex(e => e.d === ds);
+  if (existing >= 0) hist[existing].w = val;
+  else hist.push({d: ds, w: val});
+  hist.sort((a,b) => a.d.localeCompare(b.d));
+  S.set('weights', hist);
+  showToast('Poids enregistré ✓');
+  renderWeight();
+}
+
+function renderWeight() {
+  const hist = S.get('weights') || [];
+  // History list
+  const listEl = document.getElementById('wHistList');
+  if (hist.length === 0) { listEl.innerHTML = '<div style="font-size:0.76rem;color:var(--muted);text-align:center;padding:10px">Aucune pesée enregistrée</div>'; }
+  else {
+    listEl.innerHTML = [...hist].reverse().slice(0,10).map((e,i,arr) => {
+      const prev = arr[i+1];
+      let deltaHtml = '';
+      if (prev) {
+        const diff = (e.w - prev.w).toFixed(1);
+        const cls = diff > 0 ? 'up' : diff < 0 ? 'dn' : 'eq';
+        deltaHtml = `<span class="delta ${cls}">${diff > 0 ? '+' : ''}${diff} kg</span>`;
+      }
+      const d = new Date(e.d+'T12:00:00');
+      return `<div class="w-hist-row"><span class="wd">${FRD[d.getDay()]} ${d.getDate()} ${FRM[d.getMonth()]}</span><span class="wv">${e.w} kg</span>${deltaHtml}</div>`;
+    }).join('');
+  }
+  renderWeightChart(hist);
+}
+
+function renderWeightChart(hist) {
+  const canvas = document.getElementById('wChart');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.offsetWidth * window.devicePixelRatio || 300;
+  const H = 120 * window.devicePixelRatio || 120;
+  canvas.width = W; canvas.height = H;
+  ctx.clearRect(0,0,W,H);
+  if (hist.length < 2) {
+    ctx.fillStyle = '#B8A898'; ctx.font = '12px DM Sans'; ctx.textAlign = 'center';
+    ctx.fillText('Ajoutez au moins 2 pesées pour voir la courbe', W/2, H/2);
+    return;
+  }
+  const vals = hist.map(e => e.w);
+  const minV = Math.min(...vals) - 0.5;
+  const maxV = Math.max(...vals) + 0.5;
+  const pad = {t:10,r:10,b:20,l:36};
+  const cw = W - pad.l - pad.r;
+  const ch = H - pad.t - pad.b;
+  const xOf = i => pad.l + (i/(hist.length-1))*cw;
+  const yOf = v => pad.t + (1-(v-minV)/(maxV-minV))*ch;
+
+  ctx.strokeStyle = '#E8E0D4'; ctx.lineWidth = 1;
+  [0,0.5,1].forEach(f => {
+    const y = pad.t + f*ch;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l+cw, y); ctx.stroke();
+    const lbl = (maxV - f*(maxV-minV)).toFixed(1);
+    ctx.fillStyle = '#B8A898'; ctx.font = `${9*window.devicePixelRatio}px DM Sans`; ctx.textAlign = 'right';
+    ctx.fillText(lbl, pad.l-4, y+4);
+  });
+
+  const grad = ctx.createLinearGradient(0, pad.t, 0, pad.t+ch);
+  grad.addColorStop(0, 'rgba(196,168,130,0.3)');
+  grad.addColorStop(1, 'rgba(196,168,130,0)');
+  ctx.beginPath();
+  hist.forEach((e,i) => i===0 ? ctx.moveTo(xOf(i),yOf(e.w)) : ctx.lineTo(xOf(i),yOf(e.w)));
+  ctx.lineTo(xOf(hist.length-1), pad.t+ch);
+  ctx.lineTo(xOf(0), pad.t+ch);
+  ctx.closePath(); ctx.fillStyle = grad; ctx.fill();
+
+  ctx.beginPath(); ctx.strokeStyle = '#C4A882'; ctx.lineWidth = 2*window.devicePixelRatio; ctx.lineJoin = 'round';
+  hist.forEach((e,i) => i===0 ? ctx.moveTo(xOf(i),yOf(e.w)) : ctx.lineTo(xOf(i),yOf(e.w)));
+  ctx.stroke();
+
+  hist.forEach((e,i) => {
+    ctx.beginPath(); ctx.arc(xOf(i),yOf(e.w),3*window.devicePixelRatio,0,Math.PI*2);
+    ctx.fillStyle = '#9E7E5A'; ctx.fill();
+  });
+}
+
+// STATS
+function renderStats() {
+  const allDates = [];
+  for (let i = -30; i <= 0; i++) allDates.push(dsOf(i));
+  let dayCount = 0, mealCount = 0, kcalTotal = 0, kcalDays = 0;
+  const last7 = [];
+  allDates.forEach(ds => {
+    if (ds === TODAY_STR) {
+      if (S.get('done_tonight') === true) { dayCount++; mealCount++; kcalTotal += TONIGHT.kcal; kcalDays++; }
+      last7.push({ds, kcal: S.get('done_tonight') === true ? TONIGHT.kcal : 0});
+      return;
+    }
+    const di = dayIdx(ds);
+    const dm = WEEK_MENUS[di];
+    if (!dm) { last7.push({ds, kcal:0}); return; }
+    let dayKcal = 0; let anyDone = false;
+    dm.slots.forEach(s => {
+      const ch = S.get('choice_'+ds+'_'+s.id);
+      const done = S.get('done_'+ds+'_'+s.id) === true;
+      if (done && ch) { dayKcal += dm.slots.find(sl=>sl.id===s.id)[ch].kcal; anyDone = true; mealCount++; }
+    });
+    if (anyDone) { dayCount++; kcalTotal += dayKcal; kcalDays++; }
+    if (allDates.indexOf(ds) >= allDates.length - 7) last7.push({ds, kcal: dayKcal});
+  });
+  document.getElementById('stDays').textContent = dayCount;
+  document.getElementById('stMeals').textContent = mealCount;
+  document.getElementById('stAvg').textContent = kcalDays > 0 ? Math.round(kcalTotal/kcalDays) : '—';
+  const weights = S.get('weights') || [];
+  if (weights.length >= 2) {
+    const diff = (weights[weights.length-1].w - weights[0].w).toFixed(1);
+    document.getElementById('stProg').textContent = (diff > 0 ? '+' : '') + diff + ' kg';
+  }
+  renderKcalChart(last7.slice(-7));
+}
+
+function renderKcalChart(data) {
+  const canvas = document.getElementById('kChart');
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.offsetWidth * dpr || 300;
+  const H = 120 * dpr;
+  canvas.width = W; canvas.height = H;
+  ctx.clearRect(0,0,W,H);
+  const vals = data.map(d => d.kcal);
+  const maxV = Math.max(...vals, 2400) * 1.1;
+  const pad = {t:10,r:10,b:20,l:36};
+  const cw = W - pad.l - pad.r;
+  const ch = H - pad.t - pad.b;
+  const bw = cw / data.length * 0.6;
+  data.forEach((d,i) => {
+    const x = pad.l + (i+0.5)/data.length*cw;
+    const barH = d.kcal > 0 ? (d.kcal/maxV)*ch : 0;
+    const y = pad.t + ch - barH;
+    const grad = ctx.createLinearGradient(0,y,0,pad.t+ch);
+    grad.addColorStop(0,'#C4A882'); grad.addColorStop(1,'#E8D8C0');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.roundRect(x-bw/2, y, bw, barH, [3*dpr,3*dpr,0,0]);
+    ctx.fill();
+    const dd = new Date(d.ds+'T12:00:00');
+    const days = ['Di','Lu','Ma','Me','Je','Ve','Sa'];
+    ctx.fillStyle = '#B8A898'; ctx.font = `${9*dpr}px DM Sans`; ctx.textAlign = 'center';
+    ctx.fillText(days[dd.getDay()], x, pad.t+ch+12*dpr);
+  });
+  // target line
+  const targetY = pad.t + (1 - 2400/maxV)*ch;
+  ctx.setLineDash([4*dpr, 4*dpr]); ctx.strokeStyle = '#EDD070'; ctx.lineWidth = 1*dpr;
+  ctx.beginPath(); ctx.moveTo(pad.l, targetY); ctx.lineTo(pad.l+cw, targetY); ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+// RECIPES panel
+function renderRecipes() {
+  const wrap = document.getElementById('recipesWrap');
+  wrap.innerHTML = '<div style="font-family:\'Cormorant Garamond\',serif;font-size:1.2rem;font-weight:500;color:var(--brown-deep);margin-bottom:14px">Toutes les recettes</div>';
+  const days = ['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
+  WEEK_MENUS.forEach((day, di) => {
+    const secHd = document.createElement('div');
+    secHd.style.cssText = 'font-size:0.6rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:16px 0 8px;';
+    secHd.textContent = days[di];
+    wrap.appendChild(secHd);
+    day.slots.forEach(slot => {
+      ['a','b'].forEach(opt => {
+        const m = slot[opt];
+        const card = document.createElement('div');
+        card.className = 'full-recipe-card';
+        const badge = opt === 'a' ? `<span style="background:var(--yellow);color:var(--brown-deep);font-size:0.6rem;font-weight:700;padding:2px 7px;border-radius:10px">A</span>` : `<span style="background:var(--brown);color:#fff;font-size:0.6rem;font-weight:700;padding:2px 7px;border-radius:10px">B</span>`;
+        card.innerHTML = `
+          <div class="frc-top" onclick="this.nextElementSibling.classList.toggle('open')">
+            <div><div style="font-size:0.58rem;color:var(--muted);margin-bottom:3px">${slot.label} ${badge}</div><div class="frc-name">${m.name}</div></div>
+            <div class="frc-kcal">${m.kcal} kcal</div>
+          </div>
+          <div class="frc-body">
+            <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px">
+              <span class="ab-tag p">💪 ${m.p}g prot.</span>
+              <span class="ab-tag c">🌾 ${m.c}g gluc.</span>
+              <span class="ab-tag f">🥑 ${m.f}g lip.</span>
+            </div>
+            <div class="rec-lbl">Ingrédients</div>
+            <ul class="ingr-list">${m.ingredients.map(i=>`<li>${i}</li>`).join('')}</ul>
+            <div class="rec-lbl" style="margin-top:10px">Préparation</div>
+            <ol class="steps-list">${m.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+            ${m.tip ? `<div class="tip-box">✦ ${m.tip}</div>` : ''}
+          </div>`;
+        wrap.appendChild(card);
+      });
+    });
+  });
+}
+
+// TABS
+function switchTab(name, tabEl, navEl) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  if (tabEl) { document.querySelectorAll('.tab').forEach(t => t.classList.remove('active')); tabEl.classList.add('active'); }
+  document.querySelectorAll('.bnav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('bn-'+name).classList.add('active');
+  if (name === 'poids') renderWeight();
+  if (name === 'stats') renderStats();
+  if (name === 'recettes') renderRecipes();
+}
+
+// TOAST
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// INIT
+renderAll();
+renderWeight();
+</script>
+</body>
+</html>
